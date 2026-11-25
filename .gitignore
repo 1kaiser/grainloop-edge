@@ -1,0 +1,22 @@
+# Large datasets, binary weights, build caches, and release artifacts (attached to GitHub Release)
+data/
+references/*.pdf
+output/*.apk
+output/*.tar.gz
+output/SHA256SUMS.txt
+output/models/
+
+# Android / Gradle build outputs
+android_app/app/build/
+android_app/build/
+android_app/.gradle/
+android_app/.kotlin/
+android_app/.idea/
+android_app/local.properties
+*.iml
+
+# Python bytecode & scratch notes
+**/__pycache__/
+*.py[cod]
+WORK_CONTEXT_ANTIGRAVITY.md
+.DS_Store

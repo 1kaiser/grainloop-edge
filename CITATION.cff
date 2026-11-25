@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use GrainLoop-Edge, LoopGrainViT, or the 10-fold Pure-JAX LiteRT benchmark in your research, please cite this software."
+title: "Think Longer in Fewer Bytes: Looped Vision Transformers and a 10-Fold Edge Benchmark for Smartphone River-Bed Granulometry"
+version: "1.0.0"
+date-released: "2026-11-26"
+license: "MIT"
+repository-code: "https://github.com/1kaiser/grainloop-edge"
+authors:
+  - alias: "1kaiser"
+    name: "1kaiser"
+keywords:
+  - fluvial-geomorphology
+  - grain-size-distribution
+  - looped-vision-transformer
+  - litert
+  - jax
+  - edge-ai
+  - android
+references:
+  - type: article
+    title: "GRAINet: mapping grain size distributions in river beds from UAV images with convolutional neural networks"
+    authors:
+      - family-names: Lang
+        given-names: Nico
+      - family-names: Irniger
+        given-names: Andrea
+      - family-names: Rozniak
+        given-names: Aleksander
+      - family-names: Hunziker
+        given-names: Ruedi
+      - family-names: Wegner
+        given-names: Jan Dirk
+      - family-names: Schindler
+        given-names: Konrad
+    journal: "Hydrology and Earth System Sciences"
+    volume: 25
+    year: 2021
+    start: 2567
+    end: 2597
+    doi: "10.5194/hess-25-2567-2021"

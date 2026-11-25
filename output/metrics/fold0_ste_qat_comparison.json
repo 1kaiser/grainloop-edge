@@ -1,0 +1,398 @@
+{
+  "loop_grain_vit": {
+    "fold_max_pdf_diff": 1.7881393432617188e-07,
+    "fold_max_dm_diff": 1.9073486328125e-06,
+    "tiers": {
+      "dynamic_int8": {
+        "file": "grainet_loopvit_static_t4_ste_qat_dynamic_int8.tflite",
+        "bytes": 383784,
+        "mb": 0.384,
+        "inputs": [
+          {
+            "index": 0,
+            "name": "serving_default_image:0",
+            "shape": [
+              1,
+              500,
+              200,
+              3
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "outputs": [
+          {
+            "index": 388,
+            "name": "PartitionedCall:1",
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 428,
+            "name": "PartitionedCall:3",
+            "shape": [
+              1,
+              4,
+              1
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 379,
+            "name": "PartitionedCall:0",
+            "shape": [
+              1,
+              21
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 418,
+            "name": "PartitionedCall:2",
+            "shape": [
+              1,
+              4,
+              21
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "unique_ops": [
+          "ABS",
+          "ADD",
+          "BATCH_MATMUL",
+          "CONCATENATION",
+          "CONV_2D",
+          "DELEGATE",
+          "DEPTHWISE_CONV_2D",
+          "DIV",
+          "EXP",
+          "GELU",
+          "LOG",
+          "LOGISTIC",
+          "MAXIMUM",
+          "MEAN",
+          "MUL",
+          "NEG",
+          "PACK",
+          "RELU",
+          "RESHAPE",
+          "RSQRT",
+          "SOFTMAX",
+          "SQUARE",
+          "SUB",
+          "SUM",
+          "TRANSPOSE"
+        ],
+        "custom_ops": [],
+        "metrics": {
+          "iou": 0.7585279210047289,
+          "emd": 0.36516342583027755,
+          "kld": 0.10452844287184151,
+          "dm_fehr_mae_cm": 0.9427906200975923,
+          "dm_fehr_rmse_cm": 1.1996446594918502,
+          "dm_fehr_me_cm": -0.4606843883045117,
+          "dm_simple_mae_cm": 1.9592258293407534,
+          "d50_mae_cm": 0.4604200434030941,
+          "d65_mae_cm": 0.5547498274686152,
+          "d84_mae_cm": 0.7698246574639867,
+          "cross_tile_bin_std": 0.015650825574994087,
+          "entropy_mean": 1.9261845350265503,
+          "dm_direct_mae_cm": 1.0137508782473477,
+          "dm_direct_rmse_cm": 1.171664078441619,
+          "dm_direct_me_cm": 0.46616487069563434,
+          "dm_direct_std_cm": 1.6089121642430129,
+          "max_pdf_diff_vs_jax": 0.004172295331954956,
+          "max_dm_diff_vs_jax": 0.04520988464355469,
+          "mean_latency_ms": 9.613095856929291
+        }
+      },
+      "full_int8": {
+        "file": "grainet_loopvit_static_t4_ste_qat_full_int8.tflite",
+        "bytes": 490032,
+        "mb": 0.49,
+        "inputs": [
+          {
+            "index": 0,
+            "name": "serving_default_image:0",
+            "shape": [
+              1,
+              500,
+              200,
+              3
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "outputs": [
+          {
+            "index": 478,
+            "name": "PartitionedCall:1",
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 524,
+            "name": "PartitionedCall:3",
+            "shape": [
+              1,
+              4,
+              1
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 466,
+            "name": "PartitionedCall:0",
+            "shape": [
+              1,
+              21
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 511,
+            "name": "PartitionedCall:2",
+            "shape": [
+              1,
+              4,
+              21
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "unique_ops": [
+          "ABS",
+          "ADD",
+          "BATCH_MATMUL",
+          "CONCATENATION",
+          "CONV_2D",
+          "DELEGATE",
+          "DEPTHWISE_CONV_2D",
+          "DEQUANTIZE",
+          "DIV",
+          "EXP",
+          "GELU",
+          "LOG",
+          "LOGISTIC",
+          "MAXIMUM",
+          "MEAN",
+          "MUL",
+          "NEG",
+          "PACK",
+          "QUANTIZE",
+          "RELU",
+          "RESHAPE",
+          "RSQRT",
+          "SOFTMAX",
+          "SQUARE",
+          "SUB",
+          "SUM",
+          "TRANSPOSE"
+        ],
+        "custom_ops": [],
+        "metrics": {
+          "iou": 0.7395115277983926,
+          "emd": 0.45876376263119956,
+          "kld": 0.12246851877055386,
+          "dm_fehr_mae_cm": 1.0353217300509798,
+          "dm_fehr_rmse_cm": 1.3212322199334527,
+          "dm_fehr_me_cm": -0.021751376071112227,
+          "dm_simple_mae_cm": 2.4489453313733835,
+          "d50_mae_cm": 0.6262886599780597,
+          "d65_mae_cm": 0.7401986290910493,
+          "d84_mae_cm": 0.9790387826764939,
+          "cross_tile_bin_std": 0.011685057543218136,
+          "entropy_mean": 1.926167607307434,
+          "dm_direct_mae_cm": 1.1221779259768399,
+          "dm_direct_rmse_cm": 1.3463265017510093,
+          "dm_direct_me_cm": -0.12074862826954234,
+          "dm_direct_std_cm": 1.5866058844089561,
+          "max_pdf_diff_vs_jax": 0.1726321578025818,
+          "max_dm_diff_vs_jax": 2.4654335975646973,
+          "mean_latency_ms": 40.02214619062475
+        }
+      }
+    }
+  },
+  "mesh_graphormer": {
+    "fold_max_pdf_diff": 1.9371509552001953e-07,
+    "fold_max_dm_diff": 2.86102294921875e-06,
+    "tiers": {
+      "dynamic_int8": {
+        "file": "grainet_mesh_graphormer_ste_qat_dynamic_int8.tflite",
+        "bytes": 816416,
+        "mb": 0.816,
+        "inputs": [
+          {
+            "index": 0,
+            "name": "serving_default_image:0",
+            "shape": [
+              1,
+              500,
+              200,
+              3
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "outputs": [
+          {
+            "index": 232,
+            "name": "PartitionedCall:1",
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 223,
+            "name": "PartitionedCall:0",
+            "shape": [
+              1,
+              21
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "unique_ops": [
+          "ABS",
+          "ADD",
+          "BATCH_MATMUL",
+          "CONCATENATION",
+          "CONV_2D",
+          "DELEGATE",
+          "DEPTHWISE_CONV_2D",
+          "DIV",
+          "EXP",
+          "GELU",
+          "LOG",
+          "MAXIMUM",
+          "MEAN",
+          "MUL",
+          "NEG",
+          "RELU",
+          "RESHAPE",
+          "SOFTMAX",
+          "SUB",
+          "SUM",
+          "TRANSPOSE"
+        ],
+        "custom_ops": [],
+        "metrics": {
+          "iou": 0.7358764843507246,
+          "emd": 0.41552380269223993,
+          "kld": 0.15451635234057903,
+          "dm_fehr_mae_cm": 1.083733401895828,
+          "dm_fehr_rmse_cm": 1.4240383240820162,
+          "dm_fehr_me_cm": -0.8549869015715252,
+          "dm_simple_mae_cm": 1.67804832825924,
+          "d50_mae_cm": 0.5445714478155209,
+          "d65_mae_cm": 0.6820622108362148,
+          "d84_mae_cm": 0.8649237473998735,
+          "cross_tile_bin_std": 0.016159171238541603,
+          "entropy_mean": 1.9023550748825073,
+          "dm_direct_mae_cm": 0.8324244022369385,
+          "dm_direct_rmse_cm": 1.0169916997636705,
+          "dm_direct_me_cm": -0.04710008881308816,
+          "dm_direct_std_cm": 1.607759445064716,
+          "max_pdf_diff_vs_jax": 0.0025348663330078125,
+          "max_dm_diff_vs_jax": 0.026878833770751953,
+          "mean_latency_ms": 12.126856524056555
+        }
+      },
+      "full_int8": {
+        "file": "grainet_mesh_graphormer_ste_qat_full_int8.tflite",
+        "bytes": 870640,
+        "mb": 0.871,
+        "inputs": [
+          {
+            "index": 0,
+            "name": "serving_default_image:0",
+            "shape": [
+              1,
+              500,
+              200,
+              3
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "outputs": [
+          {
+            "index": 237,
+            "name": "PartitionedCall:1",
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          },
+          {
+            "index": 225,
+            "name": "PartitionedCall:0",
+            "shape": [
+              1,
+              21
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "unique_ops": [
+          "ABS",
+          "ADD",
+          "BATCH_MATMUL",
+          "CONCATENATION",
+          "CONV_2D",
+          "DELEGATE",
+          "DEPTHWISE_CONV_2D",
+          "DEQUANTIZE",
+          "DIV",
+          "EXP",
+          "GELU",
+          "LOG",
+          "MAXIMUM",
+          "MEAN",
+          "MUL",
+          "NEG",
+          "QUANTIZE",
+          "RELU",
+          "RESHAPE",
+          "SOFTMAX",
+          "SUB",
+          "SUM",
+          "TRANSPOSE"
+        ],
+        "custom_ops": [],
+        "metrics": {
+          "iou": 0.6900112412192605,
+          "emd": 0.6705647259950638,
+          "kld": 0.4452593437480656,
+          "dm_fehr_mae_cm": 2.8104113485534175,
+          "dm_fehr_rmse_cm": 3.210257254183595,
+          "dm_fehr_me_cm": -2.8104113485534175,
+          "dm_simple_mae_cm": 1.5972924492453915,
+          "d50_mae_cm": 0.8325100470264146,
+          "d65_mae_cm": 1.117908881985241,
+          "d84_mae_cm": 1.5732968796951932,
+          "cross_tile_bin_std": 0.010281549766659737,
+          "entropy_mean": 1.7633503675460815,
+          "dm_direct_mae_cm": 3.3041418248956855,
+          "dm_direct_rmse_cm": 3.698617359555573,
+          "dm_direct_me_cm": -3.3041418248956855,
+          "dm_direct_std_cm": 0.5162828615483062,
+          "max_pdf_diff_vs_jax": 0.13905122876167297,
+          "max_dm_diff_vs_jax": 5.747467041015625,
+          "mean_latency_ms": 25.911656714708357
+        }
+      }
+    }
+  }
+}
