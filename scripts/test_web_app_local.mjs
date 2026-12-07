@@ -119,7 +119,21 @@ function runRegistryAndFileTests() {
   const skillText = fs.readFileSync(path.join(WEB_DIR, "skills/grainloop-edge-webgpu/SKILL.md"), "utf8");
   assert(!skillText.includes("/home/kaiser"), "SKILL.md must not leak local paths");
   assert(skillText.includes('standard: "agentskills.io"'));
-  console.log("[PASS] Model registry, bundled TFLite/Dense files, vendor WASM, and SKILL.md checks");
+  assert(skillText.includes('version: "1.1.0"'));
+
+  const llmsText = fs.readFileSync(path.join(WEB_DIR, "llms.txt"), "utf8");
+  assert(!llmsText.includes("/home/kaiser"), "llms.txt must not leak local paths");
+  assert(llmsText.includes("https://1kaiser.github.io/grainloop-edge/"), "llms.txt missing live URL");
+
+  const idxHtml = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  assert(idxHtml.includes("application/ld+json"), "index.html missing JSON-LD SoftwareApplication");
+  assert(idxHtml.includes('href="./llms.txt"'), "index.html missing llms.txt discovery link");
+  assert(idxHtml.includes('href="./SKILL.md"'), "index.html missing root SKILL.md discovery link");
+  assert.equal((idxHtml.match(/id="downloadSkillBtn"/g) || []).length, 1, "Expected exactly one #downloadSkillBtn");
+  const embMatch = idxHtml.match(/<script id="grainloop-agent-skill" type="text\/markdown">([\s\S]*?)<\/script>/);
+  assert(embMatch, "index.html missing embedded #grainloop-agent-skill block");
+  assert.equal(embMatch[1].trim(), skillText.trim(), "Embedded #grainloop-agent-skill must match SKILL.md verbatim");
+  console.log("[PASS] Model registry, bundled TFLite/Dense files, llms.txt, embedded SKILL.md, and vendor WASM checks");
 }
 
 function runSegmentationTests() {
@@ -201,6 +215,10 @@ async function runHttpServerTests() {
     const skill = await fetch(`${srv.url}/SKILL.md?download=1`);
     assert.equal(skill.status, 200);
     assert((await skill.text()).includes("GrainLoop Edge Web"));
+
+    const llms = await fetch(`${srv.url}/llms.txt`);
+    assert.equal(llms.status, 200);
+    assert((await llms.text()).includes("GRAINLOOP_AGENT_API"));
 
     const rangeResp = await fetch(`${srv.url}/models/litert/grainet_loopvit_static_t4_dynamic_int8.tflite`, {
       headers: { Range: "bytes=0-15" },

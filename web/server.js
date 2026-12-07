@@ -21,6 +21,7 @@ const MIME_TYPES = {
   ".wasm": "application/wasm",
   ".tflite": "application/octet-stream",
   ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",

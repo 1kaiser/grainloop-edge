@@ -1,0 +1,28 @@
+# GrainLoop Edge — AI Agent & Model Endpoint Directory
+
+> Client-side fluvial gravel-bed grain-size distribution, Sakana CTM spatial size maps, watershed pebble segmentation, and 7-architecture LiteRT WebGPU/WASM inference (`346.1 KiB` default `LoopGrainViT-Adaptive`).
+
+- Interactive App: https://1kaiser.github.io/grainloop-edge/
+- Full Agent Skill (`agentskills.io`): https://1kaiser.github.io/grainloop-edge/SKILL.md
+- Canonical Skill Path: https://1kaiser.github.io/grainloop-edge/skills/grainloop-edge-webgpu/SKILL.md
+- Programmatic JS API: `window.GRAINLOOP_AGENT_API` (`v1.1.0` — `getSkillMarkdown()`, `analyzeImageUrl()`, `runModel()`, `compareAll()`, `setGsdCalibration()`, `setSceneMode()`, `getState()`, `getSegmentationSummary()`, `exportCsv()`, `exportJson()`)
+- URL Automation Flags: `?autorun=1|0&compareAll=1&accelerator=auto|webgpu|wasm&model=<id>&tile=0..3&budget=FAST_T1|BALANCED_T2|AUTO_EARLY_EXIT|MAX_T6&theme=light|dark`
+
+## Direct LiteRT (`.tflite`) Model & Reference Endpoints
+- Default Split Model (`LoopGrainViT-Adaptive`, `346.1 KiB`):
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_loopvit_prelude_dynamic_int8.tflite
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_loopvit_step_dynamic_int8.tflite
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_loopvit_coda_dynamic_int8.tflite
+- Companion `32x13` Dense-Coda CTM Weights (`129.6 KiB`):
+  - https://1kaiser.github.io/grainloop-edge/models/litert/loopvit_coda_dense.bin
+  - https://1kaiser.github.io/grainloop-edge/models/litert/loopvit_coda_dense.json
+- Single-File Static & Baseline Models (`[1, 500, 200, 3]` float32 RGB `[0, 1]`):
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_loopvit_static_t4_dynamic_int8.tflite
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_mesh_graphormer_dynamic_int8.tflite
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_graphgps_vig_dynamic_int8.tflite
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_mobilenetv3_aspp_dynamic_int8.tflite
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_convnext_nano_dynamic_int8.tflite
+  - https://1kaiser.github.io/grainloop-edge/models/litert/grainet_fcn_resnet_dynamic_int8.tflite
+- Reference Metadata & Sample Tiles:
+  - https://1kaiser.github.io/grainloop-edge/sample_tiles/demo_tiles_metadata.json
+  - https://1kaiser.github.io/grainloop-edge/sample_tiles/cpu_reference_predictions.json

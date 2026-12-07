@@ -1684,6 +1684,16 @@ function buildAgentReport() {
 }
 
 window.GRAINLOOP_AGENT_API = {
+  version: "1.1.0",
+  skillUrl: "./skills/grainloop-edge-webgpu/SKILL.md",
+  llmsUrl: "./llms.txt",
+  getSkillMarkdown: async () => {
+    const el = document.getElementById("grainloop-agent-skill");
+    if (el?.textContent?.trim()) return el.textContent.trim();
+    const resp = await fetch("./skills/grainloop-edge-webgpu/SKILL.md");
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching SKILL.md`);
+    return await resp.text();
+  },
   getState: buildAgentReport,
   getSegmentationSummary: () => {
     const scale = computeCurrentGsd().gsdScaleFactor || 1.0;
@@ -1721,8 +1731,81 @@ window.GRAINLOOP_AGENT_API = {
     updateSceneControlsUi();
     renderTileCanvas();
   },
+  setGsdCalibration: ({ mode = "nominal", cameraHeightMeters, nadirTiltDeg, referenceWidthCm } = {}) => {
+    const normalizedMode = mode === "default" ? "nominal" : mode;
+    const allowed = new Set(["nominal", "height_tilt", "ref_width"]);
+    const nextMode = allowed.has(normalizedMode) ? normalizedMode : "nominal";
+    calModeSelect.value = nextMode;
+    heightTiltSliders.style.display = nextMode === "height_tilt" ? "flex" : "none";
+    refWidthSliderWrap.style.display = nextMode === "ref_width" ? "grid" : "none";
+    if (cameraHeightMeters !== undefined && Number.isFinite(Number(cameraHeightMeters))) {
+      heightSlider.value = String(cameraHeightMeters);
+      heightVal.textContent = `${Number(heightSlider.value).toFixed(2)} m`;
+    }
+    if (nadirTiltDeg !== undefined && Number.isFinite(Number(nadirTiltDeg))) {
+      tiltSlider.value = String(nadirTiltDeg);
+      tiltVal.textContent = `${Number(tiltSlider.value).toFixed(1)}°`;
+    }
+    if (referenceWidthCm !== undefined && Number.isFinite(Number(referenceWidthCm))) {
+      refWidthSlider.value = String(referenceWidthCm);
+      refWidthVal.textContent = `${Number(refWidthSlider.value).toFixed(0)} cm`;
+    }
+    state.pebbleSprites = new Map();
+    updateSceneControlsUi();
+    recomputeScaledMetricsAndRender();
+    return computeCurrentGsd();
+  },
+  analyzeImageUrl: async (url, { label = "Agent Image", modelId = state.selectedModelId } = {}) => {
+    if (!url || typeof url !== "string") throw new Error("analyzeImageUrl requires a URL string");
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = () => rej(new Error(`Failed loading image URL: ${url}`));
+      img.src = url;
+    });
+    const upItem = await setImageFromSourceElement(
+      img,
+      img.naturalWidth || img.width,
+      img.naturalHeight || img.height,
+      label,
+      { addToUploadStrip: true }
+    );
+    try {
+      const res = await runSingleModel(modelId);
+      if (upItem && res) {
+        upItem.rawOutputsByModel[res.modelId] = res;
+        upItem.status = "done";
+        upItem.error = null;
+      }
+      renderUploadStrip();
+      window.__webgpuReport = buildAgentReport();
+      return {
+        state: buildAgentReport(),
+        segmentation: window.GRAINLOOP_AGENT_API.getSegmentationSummary(),
+      };
+    } catch (err) {
+      if (upItem) {
+        upItem.status = "error";
+        upItem.error = err?.message || String(err);
+      }
+      renderUploadStrip();
+      throw err;
+    }
+  },
   runModel: runSingleModel,
   compareAll: compareAllModels,
+  exportCsv: () => {
+    const rows = state.comparisonOrder.map((id) => state.metricsByModel[id]).filter(Boolean);
+    if (!rows.length) throw new Error("No gradation metrics populated yet");
+    return buildGradationCsv(rows, computeCurrentGsd());
+  },
+  exportJson: () => {
+    const primary = state.metricsByModel[state.selectedModelId];
+    const rows = state.comparisonOrder.map((id) => state.metricsByModel[id]).filter(Boolean);
+    if (!primary) throw new Error("No gradation metrics populated yet");
+    return buildGradationJson(primary, rows, { inputLabel: state.inputLabel, ...computeCurrentGsd() });
+  },
 };
 
 async function init() {
