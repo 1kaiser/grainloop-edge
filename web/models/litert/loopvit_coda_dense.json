@@ -1,0 +1,80 @@
+{
+  "source_model": "grainet_loopvit_coda_dynamic_int8.tflite",
+  "mesh_h": 32,
+  "mesh_w": 13,
+  "sieve_floor_tau": 0.0045,
+  "rmsnorm_eps": 1e-06,
+  "tensors": {
+    "rmsnorm_scale": {
+      "offset": 0,
+      "length": 96,
+      "shape": [
+        96
+      ]
+    },
+    "coda_w": {
+      "offset": 96,
+      "length": 9216,
+      "shape": [
+        96,
+        96
+      ]
+    },
+    "coda_b": {
+      "offset": 9312,
+      "length": 96,
+      "shape": [
+        96
+      ]
+    },
+    "fuse_w": {
+      "offset": 9408,
+      "length": 20480,
+      "shape": [
+        128,
+        160
+      ]
+    },
+    "fuse_b": {
+      "offset": 29888,
+      "length": 128,
+      "shape": [
+        128
+      ]
+    },
+    "pdf_w": {
+      "offset": 30016,
+      "length": 2688,
+      "shape": [
+        21,
+        128
+      ]
+    },
+    "pdf_b": {
+      "offset": 32704,
+      "length": 21,
+      "shape": [
+        21
+      ]
+    },
+    "dm_w": {
+      "offset": 32725,
+      "length": 128,
+      "shape": [
+        128
+      ]
+    },
+    "dm_b": {
+      "offset": 32853,
+      "length": 1,
+      "shape": [
+        1
+      ]
+    }
+  },
+  "total_floats": 32854,
+  "total_bytes": 131416,
+  "verified_tile0_pooled_dm_err_cm": 0.014392,
+  "verified_tile0_pooled_cos_sim": 0.999977,
+  "verified_tile0_dense_max_err_cm": 0.01649
+}

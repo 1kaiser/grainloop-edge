@@ -20,3 +20,8 @@ android_app/local.properties
 *.py[cod]
 WORK_CONTEXT_ANTIGRAVITY.md
 .DS_Store
+
+# Local LiteRT WASM binaries (hosted via jsDelivr CDN on GitHub Pages) & staging/verification outputs
+web/vendor/litertjs/wasm/
+_pages/
+output/web_verification/

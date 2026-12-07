@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="alternate" type="text/markdown" href="./skills/grainloop-edge-webgpu/SKILL.md" title="Agent Skill (agentskills.io)" />
+  <title>GrainLoop — Instant Client-Side Pebble Size Estimation</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #FAFAF8;
+      --card: #FFFFFF;
+      --card-sub: #FAFAF9;
+      --border: #E4E4E7;
+      --border-dashed: #CBD5E1;
+      --drop-bg: #F8FAFC;
+      --drop-hover: #F0FDFA;
+      --text: #18181B;
+      --subtext: #52525B;
+      --muted: #71717A;
+      --accent: #0F766E;
+      --accent-text: #0F766E;
+      --accent-fg: #FFFFFF;
+      --violet: #6D28D9;
+      --violet-bg: #EDE9FE;
+      --violet-border: #8B5CF6;
+      --uscs-bg: #F0FDFA;
+      --uscs-border: #99F6E4;
+      --canvas-bg: #FAFAF9;
+      --grid-line: #E4E4E7;
+      --chart-label: #52525B;
+      --chart-badge: #18181B;
+      --chart-fill: rgba(15, 118, 110, 0.10);
+      --gt-gold: #D97706;
+      --warn: #B45309;
+      --err: #DC2626;
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.035);
+    }
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --card: #151E32;
+      --card-sub: #0D1424;
+      --border: #26334D;
+      --border-dashed: #334155;
+      --drop-bg: #0D1424;
+      --drop-hover: rgba(16, 185, 129, 0.09);
+      --text: #F1F5F9;
+      --subtext: #CBD5E1;
+      --muted: #94A3B8;
+      --accent: #10B981;
+      --accent-text: #34D399;
+      --accent-fg: #04120E;
+      --violet: #A78BFA;
+      --violet-bg: #2E1065;
+      --violet-border: #6D28D9;
+      --uscs-bg: #0F2922;
+      --uscs-border: rgba(16, 185, 129, 0.45);
+      --canvas-bg: #0B1120;
+      --grid-line: #1E293B;
+      --chart-label: #94A3B8;
+      --chart-badge: #F8FAFC;
+      --chart-fill: rgba(16, 185, 129, 0.14);
+      --gt-gold: #FBBF24;
+      --warn: #F59E0B;
+      --err: #EF4444;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Google Sans", Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 22px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    /* Minimal Top Header */
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      gap: 12px;
+    }
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand {
+      font-family: "Google Sans", Inter, system-ui, -apple-system, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-note {
+      font-size: 12px;
+      color: var(--subtext);
+      font-weight: 500;
+    }
+    .status-note.warn { color: var(--warn); }
+    .status-note.err { color: var(--err); }
+    button, label.file-btn, a.btn-link {
+      font-family: inherit;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.14s, background 0.14s, filter 0.14s;
+    }
+    button:hover, label.file-btn:hover, a.btn-link:hover, a.pill-top:hover {
+      border-color: var(--accent);
+    }
+    button.pill-top, a.pill-top {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    button.btn-prim, label.btn-prim {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+      padding: 10px 18px;
+      font-size: 13px;
+    }
+    button.btn-prim:hover, label.btn-prim:hover {
+      filter: brightness(1.06);
+      border-color: var(--accent);
+    }
+    button.btn-sec {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+    button.pill-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+    button.active {
+      background: var(--uscs-bg);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    select, input[type="range"] { min-width: 0; max-width: 100%; }
+    select {
+      background: var(--card-sub);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Single Centered Focal Card */
+    .hero-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 262px 1fr;
+      gap: 28px;
+      box-shadow: var(--shadow);
+    }
+    .photo-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drop-box {
+      border: 1.5px dashed var(--border-dashed);
+      border-radius: 14px;
+      padding: 11px;
+      background: var(--drop-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .drop-box:hover, .drop-box.drag-over {
+      border-color: var(--accent);
+      background: var(--drop-hover);
+    }
+    .photo-frame {
+      width: 176px;
+      height: 390px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #tileCanvas {
+      width: auto;
+      height: 390px;
+      max-width: 100%;
+      display: block;
+    }
+    #cameraVideo {
+      display: none;
+      width: 100%;
+      height: 390px;
+      object-fit: cover;
+    }
+    .drop-cap {
+      font-size: 11.5px;
+      color: var(--subtext);
+      text-align: center;
+      line-height: 1.38;
+      width: 100%;
+    }
+    #tileCaption {
+      display: block;
+      color: var(--accent-text);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #tileGtTag {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 1px;
+    }
+    .thumbs-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .scene-mode-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .scene-mode-bar button {
+      padding: 5px 4px;
+      font-size: 10.5px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      color: var(--subtext);
+      white-space: nowrap;
+    }
+    .scene-mode-bar button.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 0 2px;
+    }
+    .legend-grad {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0d9488 0%, #22c55e 28%, #eab308 55%, #f97316 80%, #dc2626 100%);
+    }
+    .legend-grad.wave {
+      background: linear-gradient(90deg, #1e293b 0%, #0ea5e9 33%, #f59e0b 66%, #f43f5e 100%);
+    }
+    .legend-grad.sync {
+      background: linear-gradient(90deg, #6366f1 0%, #14b8a6 52%, #facc15 100%);
+    }
+    .ctm-sub-bar {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px;
+    }
+    .ctm-sub-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .ctm-sub-pills button, .ctm-ticks button {
+      padding: 3px 6px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+    .ctm-ticks {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .tile-btn {
+      padding: 0;
+      width: 34px;
+      height: 48px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: #0F172A;
+      opacity: 0.65;
+    }
+    .tile-btn:hover { opacity: 0.92; border-color: var(--border-dashed); }
+    .tile-btn.active { border-color: var(--accent); opacity: 1; }
+    .tile-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #toggleMeshBtn {
+      padding: 4px 8px;
+      font-size: 10.5px;
+      border-radius: 7px;
+      margin-left: 4px;
+    }
+
+    /* Right Results Column */
+    .res-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .hero-dm {
+      font-family: "Google Sans", Inter, system-ui, -apple-system, sans-serif;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin: 4px 0;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-sub {
+      font-size: 13px;
+      color: var(--subtext);
+    }
+    .uscs-pill {
+      background: var(--uscs-bg);
+      border: 1px solid var(--uscs-border);
+      color: var(--accent-text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 13px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .k-lbl { font-size: 11.5px; color: var(--muted); }
+    .k-val {
+      font-size: 21px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    button.scale-link {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      font-size: 21px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text);
+      border-bottom: 1px dashed var(--border-dashed);
+      font-variant-numeric: tabular-nums;
+    }
+    button.scale-link:hover { color: var(--accent-text); border-bottom-color: var(--accent); }
+    .chart-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px 10px;
+    }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+    .chart-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--subtext);
+    }
+    .chart-tag {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    canvas.chart {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      background: var(--canvas-bg);
+    }
+    #cdfCanvas { height: 185px; }
+    #pdfCanvas { height: 145px; }
+    #loopCanvas { height: 145px; }
+    .hover-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 15px;
+    }
+    .act-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    /* Conditional Uploaded Photos Strip */
+    #uploadStripWrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    .upload-strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--subtext);
+      font-weight: 600;
+    }
+    #uploadStrip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .upload-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px 6px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      cursor: pointer;
+      min-width: 195px;
+      max-width: 245px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .upload-item:hover { border-color: var(--accent); }
+    .upload-item.active { border-color: var(--accent); background: var(--uscs-bg); }
+    .upload-thumb {
+      width: 28px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .upload-item-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .upload-item-name { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .upload-item-sub { font-size: 10.5px; color: var(--muted); font-family: ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .upload-item-sub.ok { color: var(--accent-text); }
+    .upload-item-sub.err { color: var(--err); }
+
+    /* Single Centered Collapsible Advanced Drawer */
+    details#advancedDrawer {
+      margin: 0 auto;
+    }
+    details#advancedDrawer > summary {
+      list-style: none;
+      cursor: pointer;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 12px;
+      user-select: none;
+      transition: color 0.12s;
+    }
+    details#advancedDrawer > summary::-webkit-details-marker { display: none; }
+    details#advancedDrawer > summary:hover { color: var(--accent-text); }
+    details#advancedDrawer[open] > summary {
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .adv-body {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .adv-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .adv-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .sub-card {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sub-card h4 {
+      margin: 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 52px;
+      gap: 8px;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .slider-val { font-family: ui-monospace, monospace; text-align: right; color: var(--text); font-weight: 600; }
+    .quantiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .q-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .q-label { font-size: 10px; color: var(--muted); }
+    .q-val { font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--accent-text);
+    }
+    .badge.ok { color: var(--accent-text); border-color: var(--accent); }
+    .badge.warn { color: var(--warn); border-color: var(--warn); }
+    .badge.err { color: var(--err); border-color: var(--err); }
+    #downloadProgress {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    table.bench { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    table.bench th {
+      text-align: left;
+      font-size: 10.5px;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.bench td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+    table.bench td:first-child { font-family: inherit; font-weight: 700; }
+    table.bench tr.bench-row { cursor: pointer; }
+    table.bench tr.bench-row:hover { background: var(--drop-hover); }
+    table.bench tr.bench-row.selected { background: var(--uscs-bg); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    table.metrics { width: 100%; border-collapse: collapse; font-size: 11.5px; font-family: ui-monospace, monospace; }
+    table.metrics td { padding: 5px 0; border-bottom: 1px solid var(--border); }
+    table.metrics tr:last-child td { border-bottom: none; }
+    table.metrics td:first-child { color: var(--muted); }
+    table.metrics td:last-child { text-align: right; font-weight: 600; }
+    #logBox {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--muted);
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .adv-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .adv-links a { color: var(--accent-text); text-decoration: none; }
+    .adv-links a:hover { text-decoration: underline; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: min(700px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .modal-header h2 { margin: 0; font-size: 15px; }
+    .modal-dialog a { color: var(--accent-text); text-decoration: none; }
+    .modal-dialog a:hover { text-decoration: underline; }
+
+    @media (max-width: 800px) {
+      body { padding: 14px 12px 24px; }
+      .hero-panel { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+      .photo-frame, #tileCanvas, #cameraVideo { height: 320px; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .adv-grid-2 { grid-template-columns: 1fr; }
+      .quantiles-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap top-bar">
+    <div class="brand-group">
+      <span class="brand">GrainLoop</span>
+      <span class="subtitle">Instant Client-Side Pebble Size Estimation</span>
+    </div>
+    <div class="top-actions">
+      <span id="statusBadge" class="status-note">Runs 100% in your browser</span>
+      <a class="pill-top" href="https://1kaiser.github.io/" title="Back to 1kaiser.github.io">&larr; 1kaiser.github.io</a>
+      <button id="refsBtn" class="pill-top" type="button" title="References &amp; model lineage">References</button>
+      <button id="themeBtn" class="pill-top" type="button" title="Toggle Light / Dark theme">Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="wrap hero-panel">
+    <!-- Left Column: Photo + Drop Target + Sample Thumbnails -->
+    <div class="photo-col">
+      <div id="dropZone" class="drop-box" role="button" tabindex="0" aria-label="Drop gravel photo or click to upload">
+        <div class="photo-frame">
+          <canvas id="tileCanvas" width="200" height="500"></canvas>
+          <video id="cameraVideo" autoplay playsinline muted></video>
+        </div>
+        <div class="drop-cap">
+          <span>Drop photo, paste (Ctrl+V), or click to upload</span>
+          <span id="tileCaption">Tile #1: KLEmme_Hasle_0005_0012_a</span>
+          <span id="tileGtTag">GT 5.18 cm</span>
+        </div>
+      </div>
+
+      <div class="thumbs-row">
+        <button type="button" class="tile-btn active" data-tile="0" title="Kleine Emme Sample #1"><img src="./sample_tiles/sample_tile_0.png" alt="Sample 1" /></button>
+        <button type="button" class="tile-btn" data-tile="1" title="Kleine Emme Sample #2"><img src="./sample_tiles/sample_tile_1.png" alt="Sample 2" /></button>
+        <button type="button" class="tile-btn" data-tile="2" title="Kleine Emme Sample #3"><img src="./sample_tiles/sample_tile_2.png" alt="Sample 3" /></button>
+        <button type="button" class="tile-btn" data-tile="3" title="Kleine Emme Sample #4"><img src="./sample_tiles/sample_tile_3.png" alt="Sample 4" /></button>
+      </div>
+
+      <div id="sceneModeBar" class="scene-mode-bar" role="group" aria-label="Scene overlay mode">
+        <button type="button" class="active" data-scene-mode="size" title="Segmented pebble b-axis size heatmap">Size Map</button>
+        <button type="button" data-scene-mode="ctm" title="Sakana CTM temporal wave & neural size map">CTM Map</button>
+        <button type="button" data-scene-mode="photo" title="Raw gravel bed photo">Photo</button>
+        <button id="toggleMeshBtn" type="button" data-scene-mode="mesh" title="Toggle 32x13 mesh grid overlay">Mesh</button>
+      </div>
+
+      <div id="heatmapLegend" class="heatmap-legend">
+        <span id="legendMin">1 cm</span>
+        <span id="legendGrad" class="legend-grad"></span>
+        <span id="legendMax">14+ cm</span>
+      </div>
+
+      <div id="ctmSubBar" class="ctm-sub-bar">
+        <div class="ctm-sub-pills">
+          <button type="button" class="active" data-ctm-sub="dense_dm">Dense Size</button>
+          <button type="button" data-ctm-sub="wave">Wave &Delta;h</button>
+          <button type="button" data-ctm-sub="sync">Sync S</button>
+        </div>
+        <div id="ctmTickWrap" class="ctm-ticks"></div>
+      </div>
+    </div>
+
+    <!-- Right Column: Hero Result + 3 KPIs + Single Clean Sieve Curve + CTAs -->
+    <div class="res-col">
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow">Mean Grain Size (d<sub>m</sub>)</div>
+          <div id="heroDm" class="hero-dm">— cm</div>
+          <div id="heroFehrSub" class="hero-sub">Fehr (1987): <span id="heroFehrVal">— cm</span> &bull; Manning roughness n = <span id="statManning">—</span></div>
+        </div>
+        <div>
+          <div id="heroUscsBadge" class="uscs-pill">—</div>
+          <div id="heroUscsDesc" style="display:none;">USCS Soil Class</div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div>
+          <div class="k-lbl">Median Size (D50)</div>
+          <div id="statD50" class="k-val">— cm</div>
+        </div>
+        <div>
+          <div class="k-lbl">Coarse Percentile (D84)</div>
+          <div id="statD84" class="k-val">— cm</div>
+        </div>
+        <div>
+          <div class="k-lbl">Scale Calibration</div>
+          <button id="statScaleReadout" class="scale-link" type="button" title="Click to calibrate physical scale">0.25 cm/px</button>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <span class="chart-lbl">Cumulative Sieve Passing Curve (cm)</span>
+          <div class="row" style="gap:6px;">
+            <button id="togglePebbleBgBtn" type="button" class="pill-sm active" title="Show grouped real pebble cutouts along X-axis diameter bins">Pebble BG</button>
+            <span id="cdfModelTag" class="chart-tag">LoopGrainViT-Adaptive</span>
+          </div>
+        </div>
+        <canvas id="cdfCanvas" class="chart"></canvas>
+        <div id="cdfHoverReadout" class="hover-hint">Hover photo or curve to highlight matching stone sizes</div>
+      </div>
+
+      <div class="act-row">
+        <div class="cta-group">
+          <label class="file-btn btn-prim">
+            + Upload Your Gravel Photo
+            <input id="fileInput" type="file" accept="image/*" multiple style="display:none;" />
+          </label>
+          <button id="cameraBtn" class="btn-sec" type="button">Use Camera</button>
+          <button id="captureCamBtn" class="btn-sec" type="button" style="display:none;">Capture Frame</button>
+        </div>
+        <button id="exportCsvBtn" class="btn-sec" type="button" disabled>Export CSV</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Uploaded Multi-Image Strip (Appears Only After User Uploads Photos) -->
+  <section id="uploadStripWrap" class="wrap">
+    <div class="upload-strip-head">
+      <span id="uploadStripCount">Uploaded Images</span>
+      <button id="exportBatchCsvBtn" class="pill-sm" type="button" style="display:none;">Export All Uploaded CSV</button>
+    </div>
+    <div id="uploadStrip"></div>
+  </section>
+
+  <!-- Single Centered Advanced Drawer (Collapsed by Default) -->
+  <details id="advancedDrawer" class="wrap">
+    <summary>Show scale calibration, quantiles, charts &amp; 7-model benchmark &#9662;</summary>
+    <div class="adv-body">
+      <div class="adv-top-bar">
+        <div class="row">
+          <select id="modelSelect" title="Bundled LiteRT Architecture"></select>
+          <button id="runBtn" class="btn-prim pill-sm" type="button">Analyze</button>
+          <button id="compareAllBtn" class="pill-sm" type="button">Compare All 7</button>
+        </div>
+        <div class="row">
+          <span id="adapterBadge" class="badge">Probing WebGPU...</span>
+          <span id="downloadProgress">Cache idle.</span>
+          <button id="exportJsonBtn" class="pill-sm" type="button" disabled>Export JSON</button>
+        </div>
+      </div>
+
+      <div class="adv-grid-2">
+        <div class="sub-card">
+          <h4>Optical GSD Scale Calibration</h4>
+          <select id="calModeSelect" title="Physical GSD Scaling Mode" style="width:100%;">
+            <option value="nominal" selected>Demo Nominal (0.25 cm/px, 1.00x)</option>
+            <option value="height_tilt">Height (m) &amp; Nadir Tilt (deg)</option>
+            <option value="ref_width">Reference Width (cm across 200 px)</option>
+          </select>
+          <div id="heightTiltSliders" style="display:none; flex-direction:column; gap:7px;">
+            <div class="slider-row">
+              <span>Height</span>
+              <input id="heightSlider" type="range" min="0.40" max="3.50" step="0.05" value="1.25" />
+              <span id="heightVal" class="slider-val">1.25 m</span>
+            </div>
+            <div class="slider-row">
+              <span>Tilt</span>
+              <input id="tiltSlider" type="range" min="0" max="45" step="0.5" value="0" />
+              <span id="tiltVal" class="slider-val">0.0&deg;</span>
+            </div>
+          </div>
+          <div id="refWidthSliderWrap" class="slider-row" style="display:none;">
+            <span>Width</span>
+            <input id="refWidthSlider" type="range" min="20" max="150" step="1" value="50" />
+            <span id="refWidthVal" class="slider-val">50 cm</span>
+          </div>
+          <span id="gsdReadout" style="font-size:11px; font-family:ui-monospace,monospace; color:var(--accent-text);">GSD 0.250 cm/px (1.00x)</span>
+        </div>
+
+        <div class="sub-card">
+          <h4>LiteRT Backend, Loop Budget &amp; Quantiles</h4>
+          <div class="row" style="justify-content:space-between;">
+            <select id="acceleratorSelect" title="LiteRT.js Execution Backend" style="flex:1;">
+              <option value="auto" selected>Auto (WebGPU -&gt; WASM Fallback)</option>
+              <option value="webgpu">WebGPU GPU Only</option>
+              <option value="wasm">WASM (XNNPACK CPU)</option>
+            </select>
+            <button id="clearCacheBtn" class="pill-sm" type="button">Clear Cache</button>
+          </div>
+          <div id="budgetWrap" class="budget-grid">
+            <button type="button" class="pill-sm" data-budget="FAST_T1">Fast T=1</button>
+            <button type="button" class="pill-sm" data-budget="BALANCED_T2">Bal T=2</button>
+            <button type="button" class="pill-sm active" data-budget="AUTO_EARLY_EXIT">Auto T&lt;=6</button>
+            <button type="button" class="pill-sm" data-budget="MAX_T6">Max T=6</button>
+          </div>
+          <div class="quantiles-grid">
+            <div class="q-item"><div class="q-label">D10</div><div id="qD10" class="q-val">—</div></div>
+            <div class="q-item"><div class="q-label">D30</div><div id="qD30" class="q-val">—</div></div>
+            <div class="q-item"><div class="q-label">D60</div><div id="qD60" class="q-val">—</div></div>
+            <div class="q-item"><div class="q-label">D65</div><div id="qD65" class="q-val">—</div></div>
+            <div class="q-item"><div class="q-label">D90</div><div id="qD90" class="q-val">—</div></div>
+            <div class="q-item"><div class="q-label">Cu / Cc</div><div id="qCuCc" class="q-val">—</div></div>
+            <div class="q-item"><div class="q-label">Sorting &sigma;g</div><div id="qSigma" class="q-val">—</div></div>
+            <div class="q-item"><div class="q-label">Model</div><div id="qArch" class="q-val">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="adv-grid-2">
+        <div class="sub-card">
+          <h4>21-Bin Grain-Size PDF (Bars vs Gold GT)</h4>
+          <canvas id="pdfCanvas" class="chart"></canvas>
+        </div>
+        <div class="sub-card">
+          <div class="row" style="justify-content:space-between;">
+            <h4>LoopGrainViT Predictive Crystallization H(t)</h4>
+            <span id="loopSubtitle" style="font-size:11px; color:var(--violet); font-family:ui-monospace,monospace;">—</span>
+          </div>
+          <canvas id="loopCanvas" class="chart"></canvas>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="row" style="justify-content:space-between;">
+          <h4>7-Architecture Edge Benchmark</h4>
+          <div class="row">
+            <span id="benchSummary" style="font-size:11px; color:var(--muted);">Waiting for comparison run...</span>
+            <button id="toggleOverlayBtn" type="button" class="pill-sm active">All 7 Overlay</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="bench">
+            <thead>
+              <tr>
+                <th>Architecture</th>
+                <th>Backend</th>
+                <th>Dir d<sub>m</sub></th>
+                <th>Fehr d<sub>m</sub></th>
+                <th>D50</th>
+                <th>USCS</th>
+                <th>CPU CosSim</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="benchBody">
+              <tr><td colspan="8" style="color:var(--muted); padding:10px 8px;">Click "Compare All 7" to benchmark all bundled architectures on this photo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="adv-grid-2">
+        <div class="sub-card">
+          <h4>LiteRT Parity &amp; Telemetry</h4>
+          <table class="metrics" id="auditTable">
+            <tbody>
+              <tr><td>Backend</td><td id="aAccel">—</td></tr>
+              <tr><td>vs Native CPU Parity</td><td id="aParity">—</td></tr>
+              <tr><td>Infer / Compile</td><td id="aLatency">—</td></tr>
+              <tr><td>Loop Exit Step</td><td id="aLoop">—</td></tr>
+              <tr><td>GSD Scale</td><td id="aGsd">1.00x</td></tr>
+              <tr><td>Ground Truth |&Delta;dm|</td><td id="aGtErr">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sub-card">
+          <h4>Execution Log</h4>
+          <div id="logBox">Ready.</div>
+        </div>
+      </div>
+
+      <div class="adv-links">
+        <span>Client-side <code>@litertjs/core@2.6.0</code> &bull; Zero server upload</span>
+        <div class="row">
+          <a href="https://1kaiser.github.io/" target="_blank" rel="noopener">1kaiser.github.io</a>
+          <span>&bull;</span>
+          <a id="downloadSkillBtn" href="./skills/grainloop-edge-webgpu/SKILL.md" download="SKILL.md">Download SKILL.md</a>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <div id="refsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="refsModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="refsModalTitle">References &amp; Model Lineage</h2>
+        <button id="refsCloseBtn" type="button">&times;</button>
+      </div>
+      <p>
+        <strong>GrainLoop Edge Web</strong> runs all 7 gravel-bed grain-size estimation models directly in your browser using
+        <strong><code>@litertjs/core@2.6.0</code></strong> inside a dedicated ES-module Web Worker with automatic WebGPU-to-WASM XNNPACK parity guarding.
+      </p>
+      <ul>
+        <li><strong>LoopGrainViT (Adaptive &amp; Static T=4)</strong>: Weight-tied looped hybrid Conv-Mesh-Attention network with JSD predictive-crystallization early exit (<code>0.35 MB</code> split Prelude + Step + Coda, <code>0.38 MB</code> deduped T=4).</li>
+        <li><strong>GRAINet Benchmark Suite</strong>: Lang et al. (2021, <em>Hydrology and Earth System Sciences</em>), Fehr (1987) line-by-number to volume-by-weight Fuller-blended conversion, MeshGraphormer (Lin et al., 2021), GraphGPS-ViG (Han et al., 2022; Rampasek et al., 2022), MobileNetV3-ASPP, and ConvNeXt-Nano.</li>
+        <li><strong>Source &amp; Links</strong>: <a href="https://github.com/1kaiser/grainloop-edge" target="_blank" rel="noopener">1kaiser/grainloop-edge</a> &bull; <a href="https://1kaiser.github.io/" target="_blank" rel="noopener">1kaiser.github.io</a> &bull; <a href="./skills/grainloop-edge-webgpu/SKILL.md" target="_blank" rel="noopener">agentskills.io SKILL.md</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
